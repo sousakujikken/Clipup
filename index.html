@@ -10,7 +10,6 @@
         <div class="main-column">
             <div class="tab-navigation">
                 <button class="tab-button active" data-target="#resource-tab" data-tab="resources">リソース</button>
-                <button class="tab-button" data-target="#effect-tab" data-tab="effects">エフェクト</button>
             </div>
             <div class="tab-content active" id="resource-tab">
                 <div class="resources-section">
@@ -30,8 +29,8 @@
                                 <option value="">ファイルを選択</option>
                             </select>
                             <div class="duration-input">
-                                <label>継続フレーム数:</label>
-                                <input type="number" class="frame-count-input" value="1" min="1" step="1">
+                                <label>継続時間(秒):</label>
+                                <input type="number" class="frame-count-input" value="5" min="1" step="1">
                             </div>
                             <button class="delete-row-button">削除</button>
                         </div>
@@ -46,15 +45,6 @@
                     </div>
                     <div class="progress-bar">
                         <div id="progressBar" class="progress-bar-fill"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="tab-content" id="effect-tab">
-                <div class="effects-section">
-                    <h3>エフェクト設定</h3>
-                    <div class="placeholder-message">
-                        <p>トランジションやタイトルなどのエフェクト設定はこちらで行います。</p>
-                        <p>現在開発中ですので、しばらくお待ちください。</p>
                     </div>
                 </div>
             </div>

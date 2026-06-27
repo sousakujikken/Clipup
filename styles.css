@@ -122,20 +122,6 @@ body {
     gap: 4px;
 }
 
-.media-preview-area {
-    aspect-ratio: 1;
-    width: 100%;
-    background-color: #f8f9fa;
-    border-radius: 8px;
-    border: 1px solid #e9ecef;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    order: 1;
-    position: relative;
-}
-
 .media-element {
     width: 100%;
     height: 100%;
@@ -146,23 +132,6 @@ body {
     position: absolute;
     top: 0;
     left: 0;
-}
-
-.music-preview-area {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: white;
-    padding: 2px;
-    border-radius: 8px;
-    border: 1px solid #dee2e6;
-    text-align: center;
-    width: 100%-4px;
-    height: 300px;
-    overflow: hidden;
-    position: relative;
-    transition: all 0.3s ease;
-    order: 2;
 }
 
 .side-column::before {
@@ -277,13 +246,6 @@ body {
     width: 100%;
 }
 
-.audio-preview .full-width-line {
-    width: 100%;
-    height: 1px;
-    background-color: #dee2e6;
-    margin-bottom: 12px;
-}
-
 .audio-preview audio {
     width: calc(100% - 16px);
     margin: 8px;
@@ -337,13 +299,6 @@ body {
     border-radius: 4px;
     background-color: #000;
     transition: opacity 0.3s ease;
-}
-
-.music-file-name {
-    color: #495057;
-    font-size: 1em;
-    margin: 0;
-    text-align: center;
 }
 
 .media-element.image,
@@ -474,11 +429,12 @@ body {
 }
 
 .toggle-button {
-    padding: 1px 2px;
+    flex: 1;
+    padding: 8px 16px;
     border: 1px solid #ced4da;
     background-color: white;
     color: #495057;
-    border-radius: 6px;
+    border-radius: 4px;
     cursor: pointer;
     transition: all 0.2s ease;
     font-size: 0.9em;
@@ -661,34 +617,6 @@ body {
     background-color: #c82333;
 }
 
-.file-selection {
-    margin: 20px 0;
-    padding: 20px;
-    background-color: #f8f9fa;
-    border-radius: 8px;
-    border: 1px solid #e9ecef;
-}
-
-.select-group {
-    margin-bottom: 15px;
-}
-
-.select-group label {
-    display: block;
-    margin-bottom: 5px;
-    color: #495057;
-    font-weight: 500;
-}
-
-.select-group select {
-    width: 100%;
-    padding: 8px;
-    border: 1px solid #ced4da;
-    border-radius: 4px;
-    background-color: white;
-    font-size: 1em;
-}
-
 .generate-button {
     width: calc(100% - 48px);
     padding: 12px 16px;
@@ -782,145 +710,57 @@ body {
     transform: translateZ(0);
 }
 
-.format-warning {
-  color: #d32f2f;
-  background-color: #ffebee;
-  padding: 12px;
-  border-radius: 4px;
-  border: 1px solid #d32f2f;
-  margin-bottom: 16px;
-  display: none;
-}
-
-.visual-files {
-    margin-bottom: 20px;
-}
-
-.file-controls {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 10px 0;
-    padding: 10px;
-    background-color: #f8f9fa;
-    border-radius: 4px;
-}
-
-.control-button {
-    padding: 6px 12px;
-    background-color: #6c757d;
+/* トースト通知（成功 / エラー） */
+.app-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 16px 20px;
     color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.control-button:hover:not(:disabled) {
-    background-color: #5a6268;
-}
-
-.control-button:disabled {
-    background-color: #dee2e6;
-    cursor: not-allowed;
-}
-
-.interval-control {
-    display: flex;
+    border-radius: 8px;
+    z-index: 1000;
+    display: none;
     align-items: center;
-    gap: 8px;
-    margin-left: auto;
+    gap: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 400px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 
-.interval-control input {
-    width: 60px;
-    padding: 4px;
-    border: 1px solid #ced4da;
-    border-radius: 4px;
+.app-toast--error {
+    background-color: #ff4444;
 }
 
-.file-list-container {
-    max-height: 300px;
-    overflow-y: auto;
-    border: 1px solid #dee2e6;
-    border-radius: 4px;
+.app-toast--success {
+    background-color: #28a745;
 }
 
-.selectable-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.selectable-list li {
-    display: flex;
-    align-items: center;
-    padding: 8px 12px;
-    border-bottom: 1px solid #dee2e6;
-    cursor: pointer;
-    user-select: none;
-}
-
-.selectable-list li:last-child {
-    border-bottom: none;
-}
-
-.selectable-list li:hover {
-    background-color: #f8f9fa;
-}
-
-.selectable-list li.selected {
-    background-color: #e3f2fd;
-}
-
-.selectable-list li input[type="checkbox"] {
-    margin-right: 8px;
-}
-
-.history-section {
-    margin-top: 30px;
-    padding-top: 20px;
-    border-top: 1px solid #dee2e6;
-}
-
-.history-section h3 {
-    color: #333;
-    margin-bottom: 20px;
-}
-
-.history-section h4 {
-    color: #666;
-    margin: 15px 0 10px;
-}
-
-.input-type-toggle {
-    margin-bottom: 15px;
-}
-
-.input-type-toggle label {
-    display: block;
-    margin-bottom: 5px;
-    color: #495057;
-    font-weight: 500;
-}
-
-.toggle-buttons {
-    display: flex;
-    gap: 8px;
-    margin-top: 5px;
-}
-
-.toggle-button {
+.app-toast__text {
     flex: 1;
-    padding: 8px 16px;
-    border: 1px solid #ced4da;
-    background-color: white;
-    color: #495057;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: all 0.2s;
 }
 
-.toggle-button:hover {
-    background-color: #e9ecef;
+.app-toast__action {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+    white-space: nowrap;
+}
+
+.app-toast__action:hover {
+    background-color: rgba(255, 255, 255, 0.35);
+}
+
+/* ファイル一覧の項目名（削除ボタンと分離） */
+.file-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-right: 8px;
 }

@@ -43,20 +43,6 @@ class FFmpegSetup {
     });
   }
 
-  async checkRequirements() {
-    try {
-      await this.setup();
-      return { success: true };
-    } catch (error) {
-      return {
-        success: false,
-        error: error.message,
-        installationGuide: 'FFmpegとFFprobeは既に静的バイナリとしてインストールされています。',
-        recoverySteps: 'FFmpegとFFprobeは静的バイナリとして使用されているため、追加の手順は必要ありません。'
-      };
-    }
-  }
-
   compareVersions(v1, v2) {
     return v1.localeCompare(v2, undefined, { numeric: true });
   }

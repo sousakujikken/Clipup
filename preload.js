@@ -1,12 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
-  handleFiles: (callback) => {
-    ipcRenderer.on('files-received', (event, files) => callback(files));
-  },
-  handleFileHistory: (callback) => {
-    ipcRenderer.on('load-file-history', (event, history) => callback(history));
-  },
   saveFileHistory: (history) => {
     ipcRenderer.send('save-file-history', history);
   },
@@ -22,6 +16,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   checkFileExists: async (path) => {
     return await ipcRenderer.invoke('check-file-exists', path);
+  },
+  showItemInFolder: async (path) => {
+    return await ipcRenderer.invoke('show-item-in-folder', path);
   },
   onProgressUpdate: (progressId, callback) => {
     const eventName = `progress-update-${progressId}`;

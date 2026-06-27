@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
 import path from 'path';
 import FileHistory from './utils/fileHistory.js';
 import FFmpegSetup from './utils/ffmpegSetup.js';
@@ -44,9 +44,9 @@ app.whenReady().then(async () => {
     return fileHistory.load();
   });
 
-  app.on('activate', function () {
+  app.on('activate', async function () {
     if (BrowserWindow.getAllWindows().length === 0) {
-      mainWindow = createWindow();
+      mainWindow = await createWindow();
     }
   });
 });
@@ -122,6 +122,13 @@ ipcMain.handle('generate-video', async (event, params) => {
       error: error.message,
       stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
     };
+  }
+});
+
+// 生成した動画をファイルマネージャーで表示
+ipcMain.handle('show-item-in-folder', async (event, filePath) => {
+  if (filePath) {
+    shell.showItemInFolder(filePath);
   }
 });
 

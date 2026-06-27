@@ -3,6 +3,16 @@ import fs from 'fs';
 import path from 'path';
 import { calculateProgress } from './ffmpegProgress.js';
 
+// "30000/1001" や "30" 形式のフレームレート文字列を数値に変換
+function parseFrameRate(rate) {
+  if (!rate) return null;
+  const [num, den] = rate.split('/').map(Number);
+  if (!Number.isFinite(num)) return null;
+  if (den === undefined) return num;
+  if (!den) return null;
+  return num / den;
+}
+
 class VideoProcessor {
   constructor() {
     this.tempFiles = [];
@@ -54,8 +64,8 @@ class VideoProcessor {
         }
   
         try {
-          // フレームレートは r_frame_rate 文字列を eval で計算
-          const fps = videoStream?.r_frame_rate ? eval(videoStream.r_frame_rate) : null;
+          // フレームレートは r_frame_rate（"30000/1001" 形式）を分数として計算
+          const fps = parseFrameRate(videoStream?.r_frame_rate);
           const duration = parseFloat(metadata.format.duration) || 0;
           // nb_read_frames が取得できればそれを使用、なければ duration * fps で算出
           const frameCount = videoStream.nb_read_frames
@@ -80,11 +90,6 @@ class VideoProcessor {
         }
       });
     });
-  }
-
-  async getVideoDuration(filePath) {
-    const info = await this.getMediaInfo(filePath);
-    return info.duration;
   }
 
   async createSubClip(inputPath, outputPath, targetFrameCount, progressCallback) {

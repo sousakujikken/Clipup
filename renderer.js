@@ -165,7 +165,10 @@ generateButton.addEventListener('click', async () => {
 
     if (result.success) {
       console.log('動画生成成功:', result.outputPath);
-      showError('動画の生成が完了しました');
+      showNotification('動画の生成が完了しました', 'success', {
+        label: 'フォルダで開く',
+        onClick: () => window.electronAPI.showItemInFolder(result.outputPath)
+      });
     } else {
       throw new Error(result.error || '動画の生成に失敗しました');
     }
@@ -496,17 +499,23 @@ musicSelect.addEventListener('change', (event) => {
   }
 });
 
+// 一覧で選択中の項目をハイライト表示
+function highlightSelected(listElement, target) {
+  listElement.querySelectorAll('li').forEach(li => li.classList.remove('selected'));
+  if (target) target.classList.add('selected');
+}
+
 // 音楽ファイル選択時の処理
 musicFileList.addEventListener('click', async (event) => {
   const target = event.target.closest('li');
-  if (target) {
-    const fileName = target.textContent.replace('削除', '');
-    const selectedFile = musicFiles.find(f => f.name === fileName);
+  if (target && target.dataset.path) {
+    const selectedFile = musicFiles.find(f => f.path === target.dataset.path);
     if (selectedFile) {
       audioPlayer.src = selectedFile.path;
       audioPlayer.load();
       lastSelectedMedia = selectedFile;
-      updateMusicFileName(fileName);
+      updateMusicFileName(selectedFile.name);
+      highlightSelected(musicFileList, target);
     }
   }
 });
@@ -514,12 +523,12 @@ musicFileList.addEventListener('click', async (event) => {
 // 画像ファイル選択時の処理
 imageFileList.addEventListener('click', async (event) => {
   const target = event.target.closest('li');
-  if (target) {
-    const fileName = target.textContent.replace('削除', '');
-    const selectedFile = imageFiles.find(f => f.name === fileName);
+  if (target && target.dataset.path) {
+    const selectedFile = imageFiles.find(f => f.path === target.dataset.path);
     if (selectedFile) {
       await showFilePreview(selectedFile);
       lastSelectedMedia = selectedFile;
+      highlightSelected(imageFileList, target);
     }
   }
 });
@@ -527,45 +536,57 @@ imageFileList.addEventListener('click', async (event) => {
 // 動画ファイル選択時の処理
 videoFileList.addEventListener('click', async (event) => {
   const target = event.target.closest('li');
-  if (target) {
-    const fileName = target.textContent.replace('削除', '');
-    const selectedFile = videoFiles.find(f => f.name === fileName);
+  if (target && target.dataset.path) {
+    const selectedFile = videoFiles.find(f => f.path === target.dataset.path);
     if (selectedFile) {
       await showFilePreview(selectedFile);
       lastSelectedMedia = selectedFile;
+      highlightSelected(videoFileList, target);
     }
   }
 });
 
 // プレビュータイトル更新
-// エラーメッセージ表示関数
-function showError(message) {
-  const errorDiv = document.getElementById('errorMessage') || createErrorDiv();
-  errorDiv.innerHTML = message.replace(/\n/g, '<br>'); // 改行を反映
-  errorDiv.style.display = 'block';
-  setTimeout(() => {
-    errorDiv.style.display = 'none';
-  }, 10000); // 表示時間を10秒に延長
+// トースト通知の表示（type: 'error' | 'success'）
+let toastTimer = null;
+function getToastElement() {
+  let div = document.getElementById('appToast');
+  if (!div) {
+    div = document.createElement('div');
+    div.id = 'appToast';
+    div.className = 'app-toast';
+    document.body.appendChild(div);
+  }
+  return div;
 }
 
-function createErrorDiv() {
-  const div = document.createElement('div');
-  div.id = 'errorMessage';
-  div.style.position = 'fixed';
-  div.style.bottom = '20px';
-  div.style.right = '20px';
-  div.style.padding = '20px';
-  div.style.backgroundColor = '#ff4444';
-  div.style.color = 'white';
-  div.style.borderRadius = '8px';
-  div.style.zIndex = '1000';
-  div.style.display = 'none';
-  div.style.fontSize = '14px';
-  div.style.lineHeight = '1.5';
-  div.style.maxWidth = '400px';
-  div.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
-  document.body.appendChild(div);
-  return div;
+function showNotification(message, type = 'error', actionButton = null) {
+  const toast = getToastElement();
+  toast.className = `app-toast app-toast--${type}`;
+
+  const text = document.createElement('div');
+  text.className = 'app-toast__text';
+  text.innerHTML = message.replace(/\n/g, '<br>');
+  toast.replaceChildren(text);
+
+  if (actionButton) {
+    const btn = document.createElement('button');
+    btn.className = 'app-toast__action';
+    btn.textContent = actionButton.label;
+    btn.addEventListener('click', actionButton.onClick);
+    toast.appendChild(btn);
+  }
+
+  toast.style.display = 'flex';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.style.display = 'none';
+  }, 10000);
+}
+
+// 既存呼び出し互換のためのエラー表示
+function showError(message) {
+  showNotification(message, 'error');
 }
 
 function updatePreviewTitle(fileName) {
@@ -648,7 +669,6 @@ async function loadHistory() {
 let musicFiles = [];
 let imageFiles = [];
 let videoFiles = [];
-let videoFormats = new Map(); // 動画のフォーマット情報を保存
 
 // タブ切り替え機能
 function setupTabs() {
@@ -688,46 +708,11 @@ window.addEventListener('DOMContentLoaded', async () => {
     updateVideoFileList();
     updateGenerateButtonState();
     
-    // 初期表示行のセットアップ
-    const initialRow = document.querySelector('.resource-row');
-    if (initialRow) {
-      // タイプ切り替えボタンのイベントリスナー設定
-      const toggleButtons = initialRow.querySelectorAll('.toggle-button');
-      toggleButtons.forEach(button => {
-        button.addEventListener('click', () => {
-          initialRow.querySelectorAll('.toggle-button').forEach(btn => {
-            btn.classList.remove('active');
-          });
-          button.classList.add('active');
-          const select = initialRow.querySelector('.resource-select');
-          select.value = '';
-          const files = button.dataset.type === 'image' ? imageFiles : videoFiles;
-          select.innerHTML = '<option value="">ファイルを選択</option>';
-          files.forEach(file => {
-            const option = document.createElement('option');
-            option.value = file.path;
-            option.textContent = file.name;
-            select.appendChild(option);
-          });
-        });
-      });
-
-      // 削除ボタンのイベントリスナー設定
-      const deleteButton = initialRow.querySelector('.delete-row-button');
-      if (deleteButton) {
-        deleteButton.addEventListener('click', () => {
-          initialRow.remove();
-          updateDeleteButtonsVisibility();
-          updateGenerateButtonState();
-        });
-      }
-
-      // ファイル選択のイベントリスナー設定
-      const select = initialRow.querySelector('.resource-select');
-      if (select) {
-        select.addEventListener('change', updateGenerateButtonState);
-      }
-    }
+    // 初期表示行を createResourceRow() 生成行に置き換え、ロジックを一本化
+    resourceRows.replaceChildren(createResourceRow());
+    updateResourceSelects();
+    updateDeleteButtonsVisibility();
+    updateGenerateButtonState();
   } catch (error) {
     console.error('起動時のファイル履歴読み込みエラー:', error);
     showError('ファイル履歴の読み込みに失敗しました');
@@ -804,12 +789,8 @@ function addImageFile(file) {
 async function addVideoFile(file) {
     if (!videoFiles.find(f => f.path === file.path)) {
         try {
-            const info = await window.electronAPI.getMediaInfo(file.path);
-            videoFormats.set(file.path, {
-                width: info.width,
-                height: info.height,
-                fps: info.fps
-            });
+            // メタデータを取得できないファイルはここで弾く（追加前バリデーション）
+            await window.electronAPI.getMediaInfo(file.path);
             videoFiles.unshift({ path: file.path, name: file.name });
             if (videoFiles.length > MAX_HISTORY) {
                 videoFiles.pop();
@@ -823,43 +804,41 @@ async function addVideoFile(file) {
     }
 }
 
+// ファイル一覧の li 要素を生成（パスを data 属性に保持し、削除ボタンの伝播を止める）
+function createFileListItem(file, onRemove) {
+    const li = document.createElement('li');
+    li.dataset.path = file.path;
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'file-name';
+    nameSpan.textContent = file.name;
+    li.appendChild(nameSpan);
+
+    const removeButton = document.createElement('button');
+    removeButton.textContent = '削除';
+    removeButton.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onRemove();
+    });
+    li.appendChild(removeButton);
+
+    return li;
+}
+
 // 音楽ファイルリストの更新
 function updateMusicFileList() {
     musicFileList.innerHTML = '';
     musicSelect.innerHTML = '<option value="">音楽ファイルを選択</option>';
     
     musicFiles.forEach(file => {
-        const li = document.createElement('li');
-        li.textContent = file.name;
-        
-        const removeButton = document.createElement('button');
-        removeButton.textContent = '削除';
-        removeButton.onclick = () => removeMusicFile(file);
-        
-        li.appendChild(removeButton);
+        const li = createFileListItem(file, () => removeMusicFile(file));
         musicFileList.appendChild(li);
-        
+
         const option = document.createElement('option');
         option.value = file.path;
         option.textContent = file.name;
         musicSelect.appendChild(option);
     });
-
-    // 音楽プレビュー更新
-musicSelect.addEventListener('change', (e) => {
-    const selectedFile = musicFiles.find(f => f.path === e.target.value);
-    if (selectedFile) {
-        audioPlayer.src = selectedFile.path;
-        audioPlayer.style.display = 'block';
-        audioPlayer.load();
-        musicSelect.value = selectedFile.path; // 選択状態を明示的に更新
-    } else {
-        audioPlayer.src = '';
-        audioPlayer.style.display = 'none';
-        musicSelect.value = ''; // 選択状態をクリア
-    }
-    updateGenerateButtonState();
-});
 
     updateGenerateButtonState();
 }
@@ -869,30 +848,8 @@ function updateImageFileList() {
     imageFileList.innerHTML = '';
     
     imageFiles.forEach(file => {
-        const li = document.createElement('li');
-        li.textContent = file.name;
-        
-        const removeButton = document.createElement('button');
-        removeButton.textContent = '削除';
-        removeButton.onclick = () => removeImageFile(file);
-        
-        li.appendChild(removeButton);
+        const li = createFileListItem(file, () => removeImageFile(file));
         imageFileList.appendChild(li);
-    });
-
-    // 画像プレビュー更新
-    imageFileList.addEventListener('click', (e) => {
-        const target = e.target.closest('li');
-        if (target) {
-            const fileName = target.textContent.replace('削除', '');
-            const selectedFile = imageFiles.find(f => f.name === fileName);
-            if (selectedFile) {
-                imagePreview.src = selectedFile.path;
-                imagePreview.style.display = 'block';
-                videoPreview.style.display = 'none';
-                lastSelectedMedia = selectedFile;
-            }
-        }
     });
 
     updateResourceSelects();
@@ -903,32 +860,8 @@ function updateVideoFileList() {
     videoFileList.innerHTML = '';
     
     videoFiles.forEach(file => {
-        const li = document.createElement('li');
-        li.textContent = file.name;
-        
-        const removeButton = document.createElement('button');
-        removeButton.textContent = '削除';
-        removeButton.onclick = () => removeVideoFile(file);
-        
-        li.appendChild(removeButton);
+        const li = createFileListItem(file, () => removeVideoFile(file));
         videoFileList.appendChild(li);
-    });
-
-    // 動画プレビュー更新
-    videoFileList.addEventListener('click', (e) => {
-        const target = e.target.closest('li');
-        if (target) {
-            const fileName = target.textContent.replace('削除', '');
-            const selectedFile = videoFiles.find(f => f.name === fileName);
-            if (selectedFile) {
-                videoPreview.src = selectedFile.path;
-                videoPreview.style.display = 'block';
-                imagePreview.style.display = 'none';
-                if (videoPreview && typeof videoPreview.load === 'function') {
-                  videoPreview.load();
-                }
-            }
-        }
     });
 
     updateResourceSelects();
